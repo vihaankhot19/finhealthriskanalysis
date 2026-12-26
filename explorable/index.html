@@ -66,21 +66,9 @@
         margin: 0 0 16px; font-weight: 700; max-width: 15ch;
       }
       h1 .accent { color: var(--teal); }
-      .intro-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 28px; align-items: start; }
+      .intro-grid { display: block; }
       .lede { font-size: 18px; color: var(--ink-2); margin: 0 0 14px; max-width: 62ch; }
       .lede strong { color: var(--ink); font-weight: 600; }
-      .draft-tag {
-        display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600;
-        letter-spacing: .06em; text-transform: uppercase; color: var(--amber);
-        border: 1px dashed rgba(245,181,68,.55); border-radius: 4px;
-        padding: 2px 7px; margin-bottom: 10px; vertical-align: middle;
-      }
-      .draft-box {
-        border: 1px dashed rgba(245,181,68,.5); border-radius: 10px;
-        background: rgba(245,181,68,.05); padding: 16px 18px;
-      }
-      .draft-box h2 { font-size: 15px; margin: 0 0 6px; color: var(--amber); }
-      .draft-box p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
       .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 30px 0 8px; }
       .how-step {
         background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px; padding: 16px 18px;
@@ -223,25 +211,6 @@
       .notes ul { margin: 0; padding-left: 19px; }
       .notes li { margin-bottom: 7px; }
       .notes li::marker { color: var(--teal-dim); }
-      .ideas { margin-top: 34px; }
-      .ideas h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
-      .ideas-box {
-        border: 1px dashed rgba(245,181,68,.5); border-radius: 12px;
-        background: rgba(245,181,68,.04); padding: 20px 22px 8px; margin-top: 14px;
-      }
-      .ideas-box > p { margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2); max-width: 72ch; }
-      .ideas-box > p strong { color: var(--amber); font-weight: 600; }
-      .ideas-list {
-        list-style: none; margin: 0; padding: 0;
-        display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px;
-      }
-      .ideas-list li {
-        display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 4px;
-        padding: 14px 0; border-top: 1px solid rgba(245,181,68,.16);
-      }
-      .ideas-list .n { font-family: var(--mono); color: var(--amber); font-size: 13px; font-weight: 600; padding-top: 3px; }
-      .ideas-list h3 { margin: 0 0 3px; font-size: 15.5px; }
-      .ideas-list p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
       footer {
         margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line-soft);
         font-size: 13.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: space-between;
@@ -258,8 +227,7 @@
         .how { grid-template-columns: 1fr; }
         .lab { grid-template-columns: 1fr; }
         .controls { position: static; }
-        .try-grid, .notes-grid, .ideas-list { grid-template-columns: 1fr; }
-        .ideas-box { padding: 16px 16px 4px; }
+        .try-grid, .notes-grid { grid-template-columns: 1fr; }
         .secondary { grid-template-columns: 1fr; }
         #fanChart { height: 320px; }
         #histChart { height: 230px; }
@@ -278,43 +246,34 @@
       <div class="intro-grid">
         <div>
           <h1>One plan, <span class="accent">5,000</span> possible futures.</h1>
-          <span class="draft-tag">Draft text</span>
           <p class="lede">
-            A single “average return” hides the real question: <strong>how often does this plan
-            actually work?</strong> This page runs the same household plan 5,000 times. Every run
-            draws different market years, so some futures end rich, some end empty — and the
-            spread between them is the risk.
+            Most retirement calculators give you one number based on an average return. Real
+            markets don’t move in a straight line. This page runs your plan 5,000 times with a
+            different mix of good and bad years each time, so you can see the actual range of
+            outcomes.
           </p>
           <p class="lede" style="font-size:16px">
-            Move a slider and all 5,000 futures re-run instantly. Then break the plan on purpose
-            with a crash and watch which number moves first.
+            Move a slider and everything updates right away. Try putting a crash right at
+            retirement and see how quickly the numbers shift.
           </p>
         </div>
-        <aside class="draft-box" aria-label="Draft wording notice">
-          <h2>Draft wording — rewrite before submitting</h2>
-          <p>
-            Every explanatory sentence on this page is placeholder draft text, written to show
-            where the words go. Rewrite it in your own words before using this page for
-            Hack Club Explorables or anywhere else. The simulation, charts, and numbers are real.
-          </p>
-        </aside>
       </div>
 
       <div class="how">
         <div class="how-step">
           <span class="n">01</span>
-          <h3>Set the plan</h3>
-          <p><span class="draft-tag">Draft</span><br />Savings, monthly contributions while working, monthly spending in retirement, and how bumpy the market is.</p>
+          <h3>Set your plan</h3>
+          <p>Enter your savings, monthly contributions while working, retirement spending, and how volatile you expect the market to be.</p>
         </div>
         <div class="how-step">
           <span class="n">02</span>
-          <h3>Roll 5,000 futures</h3>
-          <p><span class="draft-tag">Draft</span><br />Each future draws a random return every year. Same plan, different luck — that is Monte Carlo simulation.</p>
+          <h3>Run 5,000 scenarios</h3>
+          <p>Each one pulls a fresh market return every year. Same plan, different luck (a Monte Carlo simulation).</p>
         </div>
         <div class="how-step">
           <span class="n">03</span>
-          <h3>Read the spread</h3>
-          <p><span class="draft-tag">Draft</span><br />The median is the middle future. The red number — how often the money runs out — is the one to watch.</p>
+          <h3>Check the range</h3>
+          <p>The middle line is the median outcome, and the red number shows how often the money runs out.</p>
         </div>
       </div>
 
@@ -420,9 +379,8 @@
               <div class="tooltip" id="fanTip"></div>
             </div>
             <p class="chart-foot">
-              <span class="draft-tag">Draft</span>
-              The band is the point: one plan becomes a widening cone of outcomes. Hover or tap
-              any year to read its percentiles. Faint lines are 24 individual futures.
+              The further out you look, the wider the range of possible outcomes gets. Hover over
+              any year to see the numbers.
             </p>
           </section>
 
@@ -460,23 +418,22 @@
 
       <!-- ================= experiments ================= -->
       <section class="try" aria-label="Experiments to try">
-        <span class="draft-tag">Draft text</span>
         <h2>Three experiments worth trying</h2>
-        <p>Each button changes one thing and re-runs the same 5,000 futures, so you can see exactly what that one change does.</p>
+        <p>A few quick things to test. Each changes one setting and re-runs the same 5,000 scenarios so you can see the exact effect.</p>
         <div class="try-grid">
           <button type="button" class="try-card" id="tryVol">
-            <h3>Same average, more chaos</h3>
-            <p>Keep the expected return at 7% but raise volatility to 28%. The average year is unchanged — watch the chance of running out anyway.</p>
+            <h3>Same average, bigger swings</h3>
+            <p>Leave the return at 7% and bump volatility to 28%. Even with the same average, see what happens to your odds of running out.</p>
             <span class="go">Set volatility to 28% →</span>
           </button>
           <button type="button" class="try-card" id="tryTiming">
-            <h3>Timing beats size</h3>
-            <p>A −35% crash in year 5 hurts. The same crash in the first year of retirement hurts far more, because there is no time — and no paycheck — to recover.</p>
+            <h3>Timing matters</h3>
+            <p>A 35% crash in year 5 hurts. That same crash right as you retire hurts a lot more, since your balance is bigger, the paychecks have stopped, and you have less time to recover.</p>
             <span class="go">Crash at retirement →</span>
           </button>
           <button type="button" class="try-card" id="trySpend">
             <h3>Spend $500 more a month</h3>
-            <p>Small monthly changes compound. Add $500 to retirement spending and compare the median ending balance with the risk of running out.</p>
+            <p>Doesn’t sound like much. Add $500 to your monthly retirement spending and see how it hits both the median and the failure rate.</p>
             <span class="go">Add $500 / month →</span>
           </button>
         </div>
@@ -484,91 +441,20 @@
 
       <!-- ================= notes ================= -->
       <section class="notes" aria-label="How the model works">
-        <span class="draft-tag">Draft text</span>
-        <h2>How this model works — and what it leaves out</h2>
+        <h2>How it works</h2>
         <div class="notes-grid">
           <div class="panel">
-            <p><strong style="color:var(--ink)">The mechanics.</strong> Each of the 5,000 runs steps year by year. A year's return is drawn from a lognormal distribution set by your expected return and volatility, contributions are added before retirement, and spending is subtracted after it. If a balance reaches $0 in retirement, that future counts as running out and stays at $0.</p>
-            <p>Percentiles come from sorting all 5,000 balances at each year: the median is the 2,500th future, the worst 5% line is the 250th.</p>
+            <p>Each of the 5,000 runs steps through one year at a time, pulling a return based on the average and volatility you chose. While you’re working, your contributions go in; in retirement, your spending comes out. If the balance hits zero during retirement, that run counts as running out. To get the percentile lines, all 5,000 balances are sorted each year. The median is right in the middle, and the worst-5% line is the 250th from the bottom.</p>
           </div>
           <div class="panel">
-            <ul>
-              <li>No taxes, fees, inflation, Social Security, or pensions.</li>
-              <li>Every year is independent — real markets cluster their bad years.</li>
-              <li>Spending never adapts. Real households cut back when markets fall.</li>
-              <li>Returns are a smooth statistical curve, not any real portfolio.</li>
-              <li>So treat the percentages as a way to compare plans, not as a prediction.</li>
-            </ul>
+            <p><strong style="color:var(--ink)">What’s left out:</strong> taxes, fees, inflation, and Social Security. Each year’s return is treated as independent, even though bad market years tend to cluster in real life. Spending also stays fixed instead of dropping when markets dip. Use these percentages to compare plans, not as a forecast.</p>
           </div>
         </div>
       </section>
 
-      <!-- ================= explainer ideas (draft) ================= -->
-      <section class="ideas" aria-label="Explainer ideas, draft">
-        <span class="draft-tag">Draft text</span>
-        <h2>Explainer ideas — draft</h2>
-        <div class="ideas-box">
-          <p>
-            <strong>Draft prompts — rewrite in your own words before submitting.</strong>
-            Seven angles to pick from and write up yourself; none of this wording is final.
-          </p>
-          <ol class="ideas-list">
-            <li>
-              <span class="n">01</span>
-              <div>
-                <h3>The average lies</h3>
-                <p>One “average return” hides the real question of how often a plan works, and the spread between futures is the risk.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">02</span>
-              <div>
-                <h3>Roll the market 5,000 times</h3>
-                <p>Monte Carlo is like rolling dice for every year of a plan — same plan, different luck each time.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">03</span>
-              <div>
-                <h3>Same plan, different luck</h3>
-                <p>Two identical households can end rich or broke purely because of which years the market was kind.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">04</span>
-              <div>
-                <h3>Timing beats size</h3>
-                <p>A crash hurts far more in the first year of retirement than in year 5, because there's no paycheck and no time to recover.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">05</span>
-              <div>
-                <h3>Same average, more chaos</h3>
-                <p>Raising volatility while keeping the same expected return still raises the chance of running out, because bad years compound.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">06</span>
-              <div>
-                <h3>What would you pay to remove the red slice?</h3>
-                <p>Frame the chance of running out as a cost, and ask what trade-offs — spend less, save more, retire later — are worth making to shrink it.</p>
-              </div>
-            </li>
-            <li>
-              <span class="n">07</span>
-              <div>
-                <h3>Why I built this</h3>
-                <p>A short personal note: I built the original analyzer because household money questions deserve better than one average number.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
 
       <footer>
-        <span><span class="draft-tag">Draft</span> Built from the Household Financial Health &amp; Risk Analyzer — 5,000-run Monte Carlo with ruin, goal, and percentile outcomes.</span>
-        <span class="mono">RUNS IN YOUR BROWSER · NOTHING SAVED · NO LOGIN</span>
+        <span>Based on my Household Financial Health &amp; Risk Analyzer (5,000-run Monte Carlo simulation). Everything runs locally in your browser with no logins and nothing saved.</span>
       </footer>
     </main>
 
@@ -916,11 +802,9 @@
         }
         note.innerHTML = html;
 
-        document.getElementById("histFoot").innerHTML =
-          "<span class=\"draft-tag\">Draft</span> Each bar counts futures ending in that range. " +
-          "The red slice is the " + fmtPct(r.ruinP) + " that ran out. The long right tail is real: " +
-          "a few lucky futures end far above the median of " + fmtMoney(r.median) + "." +
-          (state.histBins && state.histBins.overflow ? "" : "");
+        document.getElementById("histFoot").textContent =
+          "Each bar shows how many runs ended in that range. Red means the money ran out. " +
+          "The long tail on the right comes from a handful of lucky runs that finished well above the median.";
 
         document.getElementById("runMeta").textContent =
           "5,000 runs · " + ms + " ms · seed " + state.seed +
@@ -933,7 +817,7 @@
         drawFan(); drawHist();
         /* refresh overflow note now bins exist */
         if (state.histBins && state.histBins.overflow > 0) {
-          document.getElementById("histFoot").innerHTML +=
+          document.getElementById("histFoot").textContent +=
             " The last bar also holds " + state.histBins.overflow.toLocaleString("en-US") +
             " futures ending above " + fmtMoney(state.histBins.cap) + ".";
         }
