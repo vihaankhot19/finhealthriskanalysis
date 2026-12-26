@@ -223,6 +223,25 @@
       .notes ul { margin: 0; padding-left: 19px; }
       .notes li { margin-bottom: 7px; }
       .notes li::marker { color: var(--teal-dim); }
+      .ideas { margin-top: 34px; }
+      .ideas h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
+      .ideas-box {
+        border: 1px dashed rgba(245,181,68,.5); border-radius: 12px;
+        background: rgba(245,181,68,.04); padding: 20px 22px 8px; margin-top: 14px;
+      }
+      .ideas-box > p { margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2); max-width: 72ch; }
+      .ideas-box > p strong { color: var(--amber); font-weight: 600; }
+      .ideas-list {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px;
+      }
+      .ideas-list li {
+        display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 4px;
+        padding: 14px 0; border-top: 1px solid rgba(245,181,68,.16);
+      }
+      .ideas-list .n { font-family: var(--mono); color: var(--amber); font-size: 13px; font-weight: 600; padding-top: 3px; }
+      .ideas-list h3 { margin: 0 0 3px; font-size: 15.5px; }
+      .ideas-list p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
       footer {
         margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line-soft);
         font-size: 13.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: space-between;
@@ -239,7 +258,8 @@
         .how { grid-template-columns: 1fr; }
         .lab { grid-template-columns: 1fr; }
         .controls { position: static; }
-        .try-grid, .notes-grid { grid-template-columns: 1fr; }
+        .try-grid, .notes-grid, .ideas-list { grid-template-columns: 1fr; }
+        .ideas-box { padding: 16px 16px 4px; }
         .secondary { grid-template-columns: 1fr; }
         #fanChart { height: 320px; }
         #histChart { height: 230px; }
@@ -480,6 +500,69 @@
               <li>So treat the percentages as a way to compare plans, not as a prediction.</li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      <!-- ================= explainer ideas (draft) ================= -->
+      <section class="ideas" aria-label="Explainer ideas, draft">
+        <span class="draft-tag">Draft text</span>
+        <h2>Explainer ideas — draft</h2>
+        <div class="ideas-box">
+          <p>
+            <strong>Draft prompts — rewrite in your own words before submitting.</strong>
+            Seven angles to pick from and write up yourself; none of this wording is final.
+          </p>
+          <ol class="ideas-list">
+            <li>
+              <span class="n">01</span>
+              <div>
+                <h3>The average lies</h3>
+                <p>One “average return” hides the real question of how often a plan works, and the spread between futures is the risk.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">02</span>
+              <div>
+                <h3>Roll the market 5,000 times</h3>
+                <p>Monte Carlo is like rolling dice for every year of a plan — same plan, different luck each time.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">03</span>
+              <div>
+                <h3>Same plan, different luck</h3>
+                <p>Two identical households can end rich or broke purely because of which years the market was kind.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">04</span>
+              <div>
+                <h3>Timing beats size</h3>
+                <p>A crash hurts far more in the first year of retirement than in year 5, because there's no paycheck and no time to recover.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">05</span>
+              <div>
+                <h3>Same average, more chaos</h3>
+                <p>Raising volatility while keeping the same expected return still raises the chance of running out, because bad years compound.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">06</span>
+              <div>
+                <h3>What would you pay to remove the red slice?</h3>
+                <p>Frame the chance of running out as a cost, and ask what trade-offs — spend less, save more, retire later — are worth making to shrink it.</p>
+              </div>
+            </li>
+            <li>
+              <span class="n">07</span>
+              <div>
+                <h3>Why I built this</h3>
+                <p>A short personal note: I built the original analyzer because household money questions deserve better than one average number.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
