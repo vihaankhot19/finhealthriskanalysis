@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Monte Carlo Explorable</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0e13;
+        --bg-2: #0d1219;
+        --panel: #111823;
+        --panel-2: #151e2c;
+        --line: #22304a;
+        --line-soft: #1a2536;
+        --ink: #e8eef6;
+        --ink-2: #a7b4c6;
+        --ink-3: #71829a;
+        --teal: #2dd4bf;
+        --teal-dim: #147d72;
+        --amber: #f5b544;
+        --red: #f26d6d;
+        --blue: #6cb2f5;
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background:
+          linear-gradient(var(--line-soft) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line-soft) 1px, transparent 1px),
+          var(--bg);
+        background-size: 56px 56px, 56px 56px, auto;
+        background-position: center top;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      /* soften the grid so panels sit on a calmer field */
+      body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none;
+        background: radial-gradient(1100px 520px at 50% -120px, rgba(45,212,191,.07), transparent 65%);
+      }
+      main { position: relative; max-width: 1240px; margin: 0 auto; padding: 28px 20px 56px; }
+      a { color: var(--teal); }
+      button { font-family: inherit; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+
+      /* ---------- intro ---------- */
+      .project-line {
+        font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em;
+        color: var(--ink-3); margin: 0 0 14px;
+      }
+      .project-line b { color: var(--teal); font-weight: 600; }
+      h1 {
+        font-size: clamp(34px, 5.4vw, 58px); line-height: 1.04; letter-spacing: -.02em;
+        margin: 0 0 16px; font-weight: 700; max-width: 15ch;
+      }
+      h1 .accent { color: var(--teal); }
+      .intro-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 28px; align-items: start; }
+      .lede { font-size: 18px; color: var(--ink-2); margin: 0 0 14px; max-width: 62ch; }
+      .lede strong { color: var(--ink); font-weight: 600; }
+      .draft-tag {
+        display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600;
+        letter-spacing: .06em; text-transform: uppercase; color: var(--amber);
+        border: 1px dashed rgba(245,181,68,.55); border-radius: 4px;
+        padding: 2px 7px; margin-bottom: 10px; vertical-align: middle;
+      }
+      .draft-box {
+        border: 1px dashed rgba(245,181,68,.5); border-radius: 10px;
+        background: rgba(245,181,68,.05); padding: 16px 18px;
+      }
+      .draft-box h2 { font-size: 15px; margin: 0 0 6px; color: var(--amber); }
+      .draft-box p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+      .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 30px 0 8px; }
+      .how-step {
+        background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px; padding: 16px 18px;
+      }
+      .how-step .n { font-family: var(--mono); color: var(--teal); font-size: 13px; font-weight: 600; }
+      .how-step h3 { margin: 6px 0 4px; font-size: 16px; }
+      .how-step p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+      /* ---------- lab layout ---------- */
+      .lab { display: grid; grid-template-columns: 340px minmax(0,1fr); gap: 20px; margin-top: 26px; align-items: start; }
+      .panel {
+        background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 20px;
+      }
+      .controls { position: sticky; top: 16px; }
+      .panel h2 { font-size: 17px; margin: 0 0 4px; letter-spacing: -.01em; }
+      .panel .sub { font-size: 13.5px; color: var(--ink-3); margin: 0 0 16px; }
+
+      .ctl { margin-bottom: 15px; }
+      .ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+      .ctl label { font-size: 14px; font-weight: 500; color: var(--ink-2); padding: 2px 0; }
+      .ctl output {
+        font-family: var(--mono); font-size: 14.5px; font-weight: 600; color: var(--ink);
+        background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 6px;
+        padding: 2px 9px; min-width: 84px; text-align: right; white-space: nowrap;
+      }
+      .ctl input[type="range"] {
+        -webkit-appearance: none; appearance: none; width: 100%; height: 36px;
+        background: transparent; margin: 0; display: block; cursor: pointer;
+      }
+      .ctl input[type="range"]::-webkit-slider-runnable-track {
+        height: 5px; border-radius: 3px;
+        background: linear-gradient(90deg, var(--teal-dim) var(--fill,50%), #263449 var(--fill,50%));
+      }
+      .ctl input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+        background: var(--ink); border: 3px solid var(--teal); margin-top: -8.5px;
+      }
+      .ctl input[type="range"]::-moz-range-track { height: 5px; border-radius: 3px; background: #263449; }
+      .ctl input[type="range"]::-moz-range-progress { height: 5px; border-radius: 3px; background: var(--teal-dim); }
+      .ctl input[type="range"]::-moz-range-thumb {
+        width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: 3px solid var(--teal);
+      }
+      .ctl .hint { font-size: 12px; color: var(--ink-3); margin-top: -4px; }
+
+      fieldset.shocks { border: 0; margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line-soft); }
+      fieldset.shocks legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 10px; float: left; width: 100%; }
+      .shock-grid { display: flex; flex-wrap: wrap; gap: 8px; clear: both; }
+      .shock-btn {
+        min-height: 40px; padding: 8px 13px; border-radius: 999px;
+        background: var(--panel-2); color: var(--ink-2);
+        border: 1px solid var(--line); font-size: 13.5px; font-weight: 500;
+      }
+      .shock-btn:hover { border-color: var(--teal-dim); color: var(--ink); }
+      .shock-btn[aria-pressed="true"] {
+        background: rgba(242,109,109,.13); border-color: var(--red); color: #ffc9c9;
+      }
+      .shock-btn[data-shock="none"][aria-pressed="true"] {
+        background: rgba(45,212,191,.12); border-color: var(--teal); color: #b8f3ea;
+      }
+      .shock-note { font-size: 13.5px; color: var(--ink-2); margin: 12px 0 0; min-height: 42px; }
+      .shock-note .delta { font-family: var(--mono); font-size: 13px; color: var(--amber); display: block; margin-top: 4px; }
+
+      .run-row { display: flex; gap: 10px; margin-top: 18px; }
+      .btn-primary {
+        flex: 1; min-height: 48px; border: 0; border-radius: 9px;
+        background: var(--teal); color: #052e2a; font-size: 15px; font-weight: 700; padding: 10px 14px;
+      }
+      .btn-primary:hover { background: #5ee6d4; }
+      .btn-ghost {
+        min-height: 48px; border-radius: 9px; padding: 10px 16px;
+        background: transparent; color: var(--ink-2); border: 1px solid var(--line);
+        font-size: 14.5px; font-weight: 500;
+      }
+      .btn-ghost:hover { color: var(--ink); border-color: var(--ink-3); }
+      .run-meta { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin: 12px 0 0; line-height: 1.6; }
+
+      /* ---------- results ---------- */
+      .results { display: grid; gap: 20px; min-width: 0; }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .stat {
+        background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 16px 18px;
+      }
+      .stat .k { font-size: 13px; color: var(--ink-3); font-weight: 500; margin: 0 0 6px; }
+      .stat .v { font-family: var(--mono); font-size: clamp(26px, 3vw, 36px); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+      .stat .d { font-size: 13px; color: var(--ink-2); margin: 7px 0 0; }
+      .stat.ruin .v { color: var(--red); }
+      .stat.median .v { color: var(--teal); }
+      .stat.worst .v { color: var(--amber); }
+      .stat.lasts .v { color: var(--blue); }
+
+      .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 18px; }
+      .chart-head h2 { margin: 0; }
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); margin: 0; padding: 0; list-style: none; }
+      .legend li { display: flex; align-items: center; gap: 7px; }
+      .sw { width: 18px; height: 10px; border-radius: 2px; flex: none; }
+      .sw-line { height: 3px; border-radius: 2px; }
+      .sw-dash { height: 0; border-top: 2px dashed var(--red); background: none; }
+      .chart-wrap { position: relative; margin-top: 12px; }
+      canvas.chart { display: block; width: 100%; touch-action: pan-y; }
+      #fanChart { height: 380px; }
+      #histChart { height: 260px; }
+      .tooltip {
+        position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s;
+        background: #0d141f; border: 1px solid var(--line); border-radius: 8px;
+        padding: 9px 12px; font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+        color: var(--ink-2); white-space: nowrap; z-index: 3;
+        box-shadow: 0 10px 28px rgba(0,0,0,.5);
+      }
+      .tooltip b { color: var(--ink); font-weight: 600; }
+      .chart-foot { font-size: 13.5px; color: var(--ink-2); margin: 12px 0 0; }
+      .chart-foot strong { color: var(--ink); font-weight: 600; }
+
+      .secondary {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      }
+      .secondary .cell {
+        background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 13px 16px;
+      }
+      .secondary .k { font-size: 12.5px; color: var(--ink-3); margin: 0 0 3px; }
+      .secondary .v { font-family: var(--mono); font-size: 19px; font-weight: 600; }
+
+      /* ---------- below the lab ---------- */
+      .try { margin-top: 34px; }
+      .try h2, .notes h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
+      .try > p { color: var(--ink-2); margin: 0 0 16px; max-width: 68ch; }
+      .try-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .try-card {
+        text-align: left; background: var(--panel); border: 1px solid var(--line-soft);
+        border-radius: 12px; padding: 18px; color: var(--ink); min-height: 44px;
+      }
+      .try-card:hover { border-color: var(--teal-dim); }
+      .try-card h3 { margin: 0 0 6px; font-size: 16px; }
+      .try-card p { margin: 0 0 12px; font-size: 14.5px; color: var(--ink-2); }
+      .try-card .go { font-family: var(--mono); font-size: 13px; color: var(--teal); font-weight: 600; }
+
+      .notes { margin-top: 34px; }
+      .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+      .notes .panel p, .notes .panel li { font-size: 14.5px; color: var(--ink-2); }
+      .notes .panel p { margin: 0 0 10px; }
+      .notes ul { margin: 0; padding-left: 19px; }
+      .notes li { margin-bottom: 7px; }
+      .notes li::marker { color: var(--teal-dim); }
+      footer {
+        margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line-soft);
+        font-size: 13.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: space-between;
+      }
+      footer .mono { font-family: var(--mono); font-size: 12.5px; }
+
+      @media (max-width: 1020px) {
+        .lab { grid-template-columns: 300px minmax(0,1fr); }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 820px) {
+        main { padding: 20px 14px 48px; }
+        .intro-grid { grid-template-columns: 1fr; gap: 18px; }
+        .how { grid-template-columns: 1fr; }
+        .lab { grid-template-columns: 1fr; }
+        .controls { position: static; }
+        .try-grid, .notes-grid { grid-template-columns: 1fr; }
+        .secondary { grid-template-columns: 1fr; }
+        #fanChart { height: 320px; }
+        #histChart { height: 230px; }
+      }
+      @media (max-width: 460px) {
+        .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat { padding: 13px 14px; }
+        .panel { padding: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ================= intro ================= -->
+      <p class="project-line"><b>HOUSEHOLD FINANCIAL HEALTH &amp; RISK ANALYZER</b> · INTERACTIVE EXPLORABLE</p>
+      <div class="intro-grid">
+        <div>
+          <h1>One plan, <span class="accent">5,000</span> possible futures.</h1>
+          <span class="draft-tag">Draft text</span>
+          <p class="lede">
+            A single “average return” hides the real question: <strong>how often does this plan
+            actually work?</strong> This page runs the same household plan 5,000 times. Every run
+            draws different market years, so some futures end rich, some end empty — and the
+            spread between them is the risk.
+          </p>
+          <p class="lede" style="font-size:16px">
+            Move a slider and all 5,000 futures re-run instantly. Then break the plan on purpose
+            with a crash and watch which number moves first.
+          </p>
+        </div>
+        <aside class="draft-box" aria-label="Draft wording notice">
+          <h2>Draft wording — rewrite before submitting</h2>
+          <p>
+            Every explanatory sentence on this page is placeholder draft text, written to show
+            where the words go. Rewrite it in your own words before using this page for
+            Hack Club Explorables or anywhere else. The simulation, charts, and numbers are real.
+          </p>
+        </aside>
+      </div>
+
+      <div class="how">
+        <div class="how-step">
+          <span class="n">01</span>
+          <h3>Set the plan</h3>
+          <p><span class="draft-tag">Draft</span><br />Savings, monthly contributions while working, monthly spending in retirement, and how bumpy the market is.</p>
+        </div>
+        <div class="how-step">
+          <span class="n">02</span>
+          <h3>Roll 5,000 futures</h3>
+          <p><span class="draft-tag">Draft</span><br />Each future draws a random return every year. Same plan, different luck — that is Monte Carlo simulation.</p>
+        </div>
+        <div class="how-step">
+          <span class="n">03</span>
+          <h3>Read the spread</h3>
+          <p><span class="draft-tag">Draft</span><br />The median is the middle future. The red number — how often the money runs out — is the one to watch.</p>
+        </div>
+      </div>
+
+      <!-- ================= lab ================= -->
+      <div class="lab" id="lab">
+        <section class="panel controls" aria-label="Plan controls">
+          <h2>Your plan</h2>
+          <p class="sub">Sliders re-run all 5,000 futures using the same random draws, so changes you see come from the plan — not from new luck.</p>
+
+          <div class="ctl">
+            <div class="ctl-head"><label for="start">Starting savings</label><output id="startOut" for="start"></output></div>
+            <input type="range" id="start" min="0" max="1000000" step="10000" value="100000" />
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="contrib">Monthly contribution</label><output id="contribOut" for="contrib"></output></div>
+            <input type="range" id="contrib" min="0" max="4000" step="50" value="1500" />
+            <p class="hint">Added every month until retirement.</p>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="spend">Monthly retirement spending</label><output id="spendOut" for="spend"></output></div>
+            <input type="range" id="spend" min="0" max="10000" step="100" value="4000" />
+            <p class="hint">Taken out every month after retirement.</p>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="years">Years simulated</label><output id="yearsOut" for="years"></output></div>
+            <input type="range" id="years" min="5" max="50" step="1" value="35" />
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="retire">Retirement starts in</label><output id="retireOut" for="retire"></output></div>
+            <input type="range" id="retire" min="0" max="35" step="1" value="20" />
+            <p class="hint">Contributions stop and spending begins.</p>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="ret">Expected return / year</label><output id="retOut" for="ret"></output></div>
+            <input type="range" id="ret" min="-2" max="12" step="0.5" value="7" />
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="vol">Volatility / year</label><output id="volOut" for="vol"></output></div>
+            <input type="range" id="vol" min="0" max="35" step="1" value="15" />
+            <p class="hint">How wide the good and bad years swing.</p>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="goal">Goal balance at the end</label><output id="goalOut" for="goal"></output></div>
+            <input type="range" id="goal" min="0" max="3000000" step="50000" value="500000" />
+          </div>
+
+          <fieldset class="shocks">
+            <legend>Break it on purpose</legend>
+            <div class="shock-grid" id="shockGrid">
+              <button type="button" class="shock-btn" data-shock="none" aria-pressed="true">No shock</button>
+              <button type="button" class="shock-btn" data-shock="crash5" aria-pressed="false">Crash in year 5 (−35%)</button>
+              <button type="button" class="shock-btn" data-shock="crashRetire" aria-pressed="false">Crash at retirement (−35%)</button>
+              <button type="button" class="shock-btn" data-shock="lostDecade" aria-pressed="false">Lost decade (0% for 10 yrs)</button>
+              <button type="button" class="shock-btn" data-shock="pause" aria-pressed="false">Contributions pause, yrs 3–5</button>
+              <button type="button" class="shock-btn" data-shock="spendUp" aria-pressed="false">Retirement spending +30%</button>
+            </div>
+            <p class="shock-note" id="shockNote" aria-live="polite"></p>
+          </fieldset>
+
+          <div class="run-row">
+            <button type="button" class="btn-primary" id="rerunBtn">Run 5,000 new futures</button>
+            <button type="button" class="btn-ghost" id="resetBtn">Reset</button>
+          </div>
+          <p class="run-meta" id="runMeta"></p>
+        </section>
+
+        <div class="results">
+          <div class="stats" aria-label="Headline results">
+            <div class="stat ruin">
+              <p class="k">Chance of running out</p>
+              <div class="v" id="statRuin">—</div>
+              <p class="d" id="statRuinD">of futures hit $0 before the end</p>
+            </div>
+            <div class="stat lasts">
+              <p class="k">Chance the money lasts</p>
+              <div class="v" id="statLasts">—</div>
+              <p class="d">of futures still have money at the end</p>
+            </div>
+            <div class="stat median">
+              <p class="k">Median ending balance</p>
+              <div class="v" id="statMedian">—</div>
+              <p class="d">half of futures end above this</p>
+            </div>
+            <div class="stat worst">
+              <p class="k">Worst 5% outcome</p>
+              <div class="v" id="statWorst">—</div>
+              <p class="d" id="statWorstD">the 5th-percentile ending balance</p>
+            </div>
+          </div>
+
+          <section class="panel" aria-label="Fan chart">
+            <div class="chart-head">
+              <h2>Where the balance goes</h2>
+              <ul class="legend">
+                <li><span class="sw" style="background:rgba(45,212,191,.16)"></span>10th–90th percentile</li>
+                <li><span class="sw" style="background:rgba(45,212,191,.38)"></span>25th–75th</li>
+                <li><span class="sw sw-line" style="background:var(--teal)"></span>Median</li>
+                <li><span class="sw sw-dash"></span>5th percentile</li>
+              </ul>
+            </div>
+            <div class="chart-wrap">
+              <canvas class="chart" id="fanChart" role="img" aria-label="Fan chart of simulated balances over time"></canvas>
+              <div class="tooltip" id="fanTip"></div>
+            </div>
+            <p class="chart-foot">
+              <span class="draft-tag">Draft</span>
+              The band is the point: one plan becomes a widening cone of outcomes. Hover or tap
+              any year to read its percentiles. Faint lines are 24 individual futures.
+            </p>
+          </section>
+
+          <section class="panel" aria-label="Histogram of ending balances">
+            <div class="chart-head">
+              <h2>How the futures end</h2>
+              <ul class="legend">
+                <li><span class="sw" style="background:rgba(242,109,109,.75)"></span>Ran out ($0)</li>
+                <li><span class="sw" style="background:rgba(45,212,191,.55)"></span>Ending balance</li>
+              </ul>
+            </div>
+            <div class="chart-wrap">
+              <canvas class="chart" id="histChart" role="img" aria-label="Histogram of final balances across 5,000 simulations"></canvas>
+              <div class="tooltip" id="histTip"></div>
+            </div>
+            <p class="chart-foot" id="histFoot"></p>
+          </section>
+
+          <div class="secondary" aria-label="More results">
+            <div class="cell">
+              <p class="k" id="goalK">Chance of reaching the goal</p>
+              <div class="v" id="statGoal">—</div>
+            </div>
+            <div class="cell">
+              <p class="k" id="atRetireK">Median balance at retirement</p>
+              <div class="v" id="statAtRetire">—</div>
+            </div>
+            <div class="cell">
+              <p class="k">Middle half of endings (25th–75th)</p>
+              <div class="v" id="statMid">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= experiments ================= -->
+      <section class="try" aria-label="Experiments to try">
+        <span class="draft-tag">Draft text</span>
+        <h2>Three experiments worth trying</h2>
+        <p>Each button changes one thing and re-runs the same 5,000 futures, so you can see exactly what that one change does.</p>
+        <div class="try-grid">
+          <button type="button" class="try-card" id="tryVol">
+            <h3>Same average, more chaos</h3>
+            <p>Keep the expected return at 7% but raise volatility to 28%. The average year is unchanged — watch the chance of running out anyway.</p>
+            <span class="go">Set volatility to 28% →</span>
+          </button>
+          <button type="button" class="try-card" id="tryTiming">
+            <h3>Timing beats size</h3>
+            <p>A −35% crash in year 5 hurts. The same crash in the first year of retirement hurts far more, because there is no time — and no paycheck — to recover.</p>
+            <span class="go">Crash at retirement →</span>
+          </button>
+          <button type="button" class="try-card" id="trySpend">
+            <h3>Spend $500 more a month</h3>
+            <p>Small monthly changes compound. Add $500 to retirement spending and compare the median ending balance with the risk of running out.</p>
+            <span class="go">Add $500 / month →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= notes ================= -->
+      <section class="notes" aria-label="How the model works">
+        <span class="draft-tag">Draft text</span>
+        <h2>How this model works — and what it leaves out</h2>
+        <div class="notes-grid">
+          <div class="panel">
+            <p><strong style="color:var(--ink)">The mechanics.</strong> Each of the 5,000 runs steps year by year. A year's return is drawn from a lognormal distribution set by your expected return and volatility, contributions are added before retirement, and spending is subtracted after it. If a balance reaches $0 in retirement, that future counts as running out and stays at $0.</p>
+            <p>Percentiles come from sorting all 5,000 balances at each year: the median is the 2,500th future, the worst 5% line is the 250th.</p>
+          </div>
+          <div class="panel">
+            <ul>
+              <li>No taxes, fees, inflation, Social Security, or pensions.</li>
+              <li>Every year is independent — real markets cluster their bad years.</li>
+              <li>Spending never adapts. Real households cut back when markets fall.</li>
+              <li>Returns are a smooth statistical curve, not any real portfolio.</li>
+              <li>So treat the percentages as a way to compare plans, not as a prediction.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span><span class="draft-tag">Draft</span> Built from the Household Financial Health &amp; Risk Analyzer — 5,000-run Monte Carlo with ruin, goal, and percentile outcomes.</span>
+        <span class="mono">RUNS IN YOUR BROWSER · NOTHING SAVED · NO LOGIN</span>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+      var RUNS = 5000;
+      var DEFAULTS = { start: 100000, contrib: 1500, spend: 4000, years: 35, retire: 20, ret: 7, vol: 15, goal: 500000 };
+      var SHOCKS = {
+        none:        "No shock. This is the plan on ordinary random luck.",
+        crash5:      "One −35% market year in year 5, on top of the random draw. Early crashes sting, but contributions keep buying afterwards.",
+        crashRetire: "One −35% market year in the first year of retirement. Same crash, worse timing: the balance is at its largest and spending has begun.",
+        lostDecade:  "The first ten years average 0% instead of your expected return. No single crash — just a decade that goes nowhere.",
+        pause:       "Contributions stop for years 3–5, like a job loss or a career break, then resume.",
+        spendUp:     "Retirement spending runs 30% higher than planned, every year — healthcare, family, life."
+      };
+
+      var els = {};
+      ["start","contrib","spend","years","retire","ret","vol","goal"].forEach(function (id) {
+        els[id] = document.getElementById(id);
+        els[id + "Out"] = document.getElementById(id + "Out");
+      });
+      var state = { shock: "none", seed: 20261226, result: null, hoverYear: null, histBins: null };
+
+      /* ---------- formatting ---------- */
+      function fmtMoney(v) {
+        if (v <= 0) return "$0";
+        if (v >= 1000000) return "$" + (v / 1000000).toFixed(v >= 10000000 ? 1 : 2).replace(/\.?0+$/, "") + "M";
+        if (v >= 10000) return "$" + Math.round(v / 1000) + "k";
+        return "$" + Math.round(v).toLocaleString("en-US");
+      }
+      function fmtFull(v) { return "$" + Math.round(v).toLocaleString("en-US"); }
+      function fmtPct(p) { return (p * 100).toFixed(p > 0 && p < 0.1 ? 1 : 0) + "%"; }
+
+      function readParams() {
+        return {
+          start: +els.start.value, contrib: +els.contrib.value, spend: +els.spend.value,
+          years: +els.years.value, retire: Math.min(+els.retire.value, +els.years.value),
+          ret: +els.ret.value / 100, vol: +els.vol.value / 100, goal: +els.goal.value
+        };
+      }
+      function paintSlider(input) {
+        var pct = (input.value - input.min) / (input.max - input.min) * 100;
+        input.style.setProperty("--fill", pct + "%");
+      }
+      function syncOutputs() {
+        var p = readParams();
+        els.startOut.textContent = fmtFull(p.start);
+        els.contribOut.textContent = fmtFull(p.contrib) + "/mo";
+        els.spendOut.textContent = fmtFull(p.spend) + "/mo";
+        els.yearsOut.textContent = p.years + " yrs";
+        els.retireOut.textContent = p.retire === 0 ? "now" : "year " + p.retire;
+        els.retOut.textContent = (+els.ret.value).toFixed(1).replace(/\.0$/, "") + "%";
+        els.volOut.textContent = els.vol.value + "%";
+        els.goalOut.textContent = fmtMoney(p.goal);
+        Object.keys(DEFAULTS).forEach(function (id) { paintSlider(els[id]); });
+      }
+
+      /* ---------- simulation ---------- */
+      function mulberry32(seed) {
+        var a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function percentile(sorted, q) {
+        if (!sorted.length) return 0;
+        var idx = q * (sorted.length - 1), lo = Math.floor(idx), hi = Math.ceil(idx);
+        return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+      }
+
+      function simulate(p, shock, seed, full) {
+        var rng = mulberry32(seed);
+        var spare = null;
+        function gauss() {
+          if (spare !== null) { var s = spare; spare = null; return s; }
+          var u = 0, v = 0;
+          while (u === 0) u = rng();
+          v = rng();
+          var r = Math.sqrt(-2 * Math.log(u)), th = 2 * Math.PI * v;
+          spare = r * Math.sin(th);
+          return r * Math.cos(th);
+        }
+        var years = p.years;
+        var paths = full ? new Float32Array(RUNS * (years + 1)) : null;
+        var finals = new Float64Array(RUNS);
+        var atRetire = new Float64Array(RUNS);
+        var ruin = 0, goalHits = 0;
+        var crashRetireYear = Math.min(p.retire + 1, years);
+
+        for (var i = 0; i < RUNS; i++) {
+          var bal = p.start, dead = false;
+          if (full) paths[i * (years + 1)] = bal;
+          for (var y = 1; y <= years; y++) {
+            if (!dead) {
+              var mu = (shock === "lostDecade" && y <= 10) ? 0 : p.ret;
+              var gross = Math.exp(Math.log1p(mu) - p.vol * p.vol / 2 + p.vol * gauss());
+              if (shock === "crash5" && y === 5) gross *= 0.65;
+              if (shock === "crashRetire" && y === crashRetireYear) gross *= 0.65;
+              var flow;
+              if (y <= p.retire) {
+                flow = (shock === "pause" && y >= 3 && y <= 5) ? 0 : p.contrib * 12;
+              } else {
+                flow = -p.spend * 12 * (shock === "spendUp" ? 1.3 : 1);
+              }
+              bal = bal * gross + flow;
+              if (bal <= 0 && y > p.retire) { bal = 0; dead = true; }
+              if (bal < 0) bal = 0;
+            }
+            if (y === p.retire) atRetire[i] = bal;
+            if (full) paths[i * (years + 1) + y] = bal;
+          }
+          if (p.retire === 0) atRetire[i] = p.start;
+          if (p.retire >= years) atRetire[i] = bal;
+          finals[i] = bal;
+          if (dead) ruin++;
+          if (bal >= p.goal) goalHits++;
+        }
+
+        var sortedFinals = Float64Array.from(finals).sort();
+        var sortedRetire = Float64Array.from(atRetire).sort();
+        var out = {
+          ruinP: ruin / RUNS, goalP: goalHits / RUNS,
+          p5: percentile(sortedFinals, 0.05), p25: percentile(sortedFinals, 0.25),
+          median: percentile(sortedFinals, 0.5), p75: percentile(sortedFinals, 0.75),
+          p95: percentile(sortedFinals, 0.95),
+          medianAtRetire: percentile(sortedRetire, 0.5),
+          sortedFinals: sortedFinals
+        };
+        if (full) {
+          var bands = { p5: [], p10: [], p25: [], p50: [], p75: [], p90: [] };
+          var col = new Float64Array(RUNS);
+          for (var yy = 0; yy <= years; yy++) {
+            for (var j = 0; j < RUNS; j++) col[j] = paths[j * (years + 1) + yy];
+            var s = Float64Array.from(col).sort();
+            bands.p5.push(percentile(s, 0.05)); bands.p10.push(percentile(s, 0.10));
+            bands.p25.push(percentile(s, 0.25)); bands.p50.push(percentile(s, 0.5));
+            bands.p75.push(percentile(s, 0.75)); bands.p90.push(percentile(s, 0.90));
+          }
+          out.bands = bands;
+          out.samplePaths = [];
+          for (var k = 0; k < 24; k++) {
+            var row = [];
+            for (var t = 0; t <= years; t++) row.push(paths[k * (years + 1) + t]);
+            out.samplePaths.push(row);
+          }
+        }
+        return out;
+      }
+
+      /* ---------- charts ---------- */
+      function setupCanvas(canvas) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = canvas.clientWidth, h = canvas.clientHeight;
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        var ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, w: w, h: h };
+      }
+      function niceCeil(v) {
+        if (v <= 0) return 100000;
+        var pow = Math.pow(10, Math.floor(Math.log10(v)));
+        var n = v / pow;
+        var step = n <= 1 ? 1 : n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 7.5 ? 7.5 : 10;
+        return step * pow;
+      }
+      var C = { grid: "#1c2839", axis: "#71829a", teal: "#2dd4bf", red: "#f26d6d", amber: "#f5b544" };
+
+      function drawFan() {
+        var p = readParams(), r = state.result;
+        if (!r) return;
+        var canvas = document.getElementById("fanChart");
+        var s = setupCanvas(canvas), ctx = s.ctx;
+        var padL = 58, padR = 14, padT = 16, padB = 30;
+        var W = s.w - padL - padR, H = s.h - padT - padB;
+        var yMax = niceCeil(Math.max.apply(null, r.bands.p90) * 1.04);
+        var X = function (yr) { return padL + (yr / p.years) * W; };
+        var Y = function (v) { return padT + H - (Math.min(v, yMax) / yMax) * H; };
+
+        ctx.font = "11.5px 'IBM Plex Mono', monospace";
+        for (var g = 0; g <= 4; g++) {
+          var val = yMax * g / 4, y = Y(val);
+          ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke();
+          ctx.fillStyle = C.axis; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+          ctx.fillText(fmtMoney(val), padL - 8, y);
+        }
+        var tickEvery = p.years > 35 ? 10 : 5;
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        for (var yr = 0; yr <= p.years; yr += tickEvery) {
+          ctx.fillStyle = C.axis;
+          ctx.textAlign = yr === p.years ? "right" : yr === 0 ? "left" : "center";
+          ctx.fillText(yr === 0 ? "now" : "yr " + yr, X(yr), padT + H + 8);
+        }
+        if (p.years % tickEvery !== 0) {
+          ctx.fillStyle = C.axis; ctx.textAlign = "right";
+          ctx.fillText("yr " + p.years, X(p.years), padT + H + 8);
+        }
+
+        function band(lo, hi, fill) {
+          ctx.beginPath();
+          for (var i = 0; i <= p.years; i++) { var x = X(i), y = Y(hi[i]); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+          for (var j = p.years; j >= 0; j--) ctx.lineTo(X(j), Y(lo[j]));
+          ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+        }
+        band(r.bands.p10, r.bands.p90, "rgba(45,212,191,.13)");
+        band(r.bands.p25, r.bands.p75, "rgba(45,212,191,.30)");
+
+        ctx.save();
+        ctx.beginPath(); ctx.rect(padL, padT, W, H); ctx.clip();
+        ctx.strokeStyle = "rgba(167,180,198,.20)"; ctx.lineWidth = 1;
+        r.samplePaths.forEach(function (row) {
+          ctx.beginPath();
+          row.forEach(function (v, i) { var x = X(i), y = Y(v); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        function line(arr, color, width, dash) {
+          ctx.beginPath(); ctx.setLineDash(dash || []);
+          arr.forEach(function (v, i) { var x = X(i), y = Y(v); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+          ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); ctx.setLineDash([]);
+        }
+        line(r.bands.p5, C.red, 1.6, [5, 4]);
+        line(r.bands.p50, C.teal, 2.6);
+
+        if (p.retire > 0 && p.retire < p.years) {
+          ctx.beginPath(); ctx.setLineDash([4, 4]);
+          ctx.moveTo(X(p.retire), padT); ctx.lineTo(X(p.retire), padT + H);
+          ctx.strokeStyle = "rgba(245,181,68,.65)"; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = C.amber; ctx.textAlign = X(p.retire) > padL + W - 90 ? "right" : "left"; ctx.textBaseline = "top";
+          ctx.fillText("retirement · yr " + p.retire, X(p.retire) + (ctx.textAlign === "left" ? 6 : -6), padT + 2);
+        }
+        ctx.strokeStyle = "rgba(242,109,109,.4)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(padL + W, Y(0)); ctx.stroke();
+
+        if (state.hoverYear !== null) {
+          var hy = state.hoverYear;
+          ctx.strokeStyle = "rgba(232,238,246,.45)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(X(hy), padT); ctx.lineTo(X(hy), padT + H); ctx.stroke();
+          [[r.bands.p90[hy], "#7de8da"], [r.bands.p50[hy], C.teal], [r.bands.p10[hy], "#7de8da"], [r.bands.p5[hy], C.red]]
+            .forEach(function (pt) {
+              ctx.beginPath(); ctx.arc(X(hy), Y(pt[0]), 3.4, 0, 2 * Math.PI);
+              ctx.fillStyle = pt[1]; ctx.fill();
+            });
+        }
+        canvas._geom = { padL: padL, W: W, years: p.years };
+      }
+
+      function drawHist() {
+        var r = state.result;
+        if (!r) return;
+        var canvas = document.getElementById("histChart");
+        var s = setupCanvas(canvas), ctx = s.ctx;
+        var padL = 44, padR = 14, padT = 22, padB = 30;
+        var W = s.w - padL - padR, H = s.h - padT - padB;
+        var cap = niceCeil(percentile(r.sortedFinals, 0.98) * 1.02);
+        if (cap <= 0) cap = 100000;
+        var NB = 28, binW = cap / NB;
+        var bins = new Array(NB).fill(0), overflow = 0;
+        r.sortedFinals.forEach(function (v) {
+          if (v >= cap) { bins[NB - 1]++; overflow++; }
+          else bins[Math.floor(v / binW)]++;
+        });
+        var maxCount = Math.max.apply(null, bins.concat([1]));
+        var ruinCount = Math.round(r.ruinP * RUNS);
+        state.histBins = { bins: bins, binW: binW, cap: cap, padL: padL, W: W, overflow: overflow };
+
+        ctx.font = "11.5px 'IBM Plex Mono', monospace";
+        for (var g = 0; g <= 3; g++) {
+          var val = Math.round(maxCount * g / 3), y = padT + H - (g / 3) * H;
+          ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke();
+          ctx.fillStyle = C.axis; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+          ctx.fillText(String(val), padL - 8, y);
+        }
+        var bw = W / NB;
+        bins.forEach(function (count, i) {
+          var h = (count / maxCount) * H, x = padL + i * bw;
+          ctx.fillStyle = "rgba(45,212,191,.55)";
+          ctx.fillRect(x + 1, padT + H - h, Math.max(bw - 2, 1), h);
+          if (i === 0 && ruinCount > 0 && count > 0) {
+            var rh = (Math.min(ruinCount, count) / maxCount) * H;
+            ctx.fillStyle = "rgba(242,109,109,.85)";
+            ctx.fillRect(x + 1, padT + H - rh, Math.max(bw - 2, 1), rh);
+          }
+        });
+        ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = C.axis;
+        for (var t = 0; t <= 4; t++) {
+          ctx.textAlign = t === 4 ? "right" : t === 0 ? "left" : "center";
+          ctx.fillText(fmtMoney(cap * t / 4), padL + (W * t / 4), padT + H + 8);
+        }
+        function marker(v, color, label) {
+          if (v > cap) return;
+          var x = padL + (v / cap) * W;
+          ctx.beginPath(); ctx.setLineDash([4, 3]);
+          ctx.moveTo(x, padT - 4); ctx.lineTo(x, padT + H);
+          ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = color; ctx.textBaseline = "bottom";
+          ctx.textAlign = x > padL + W - 70 ? "right" : x < padL + 40 ? "left" : "center";
+          ctx.fillText(label, x, padT - 6);
+        }
+        marker(r.p5, C.amber, "worst 5%");
+        marker(r.median, C.teal, "median");
+        canvas._geom = { padL: padL, W: W };
+      }
+
+      /* ---------- run + render ---------- */
+      function run() {
+        var p = readParams();
+        els.retire.max = p.years;
+        if (+els.retire.value > p.years) els.retire.value = p.years;
+        syncOutputs();
+        var t0 = performance.now();
+        var r = simulate(p, state.shock, state.seed, true);
+        var base = state.shock !== "none" ? simulate(p, "none", state.seed, false) : null;
+        var ms = Math.max(1, Math.round(performance.now() - t0));
+        state.result = r;
+
+        document.getElementById("statRuin").textContent = fmtPct(r.ruinP);
+        document.getElementById("statRuinD").textContent =
+          Math.round(r.ruinP * RUNS).toLocaleString("en-US") + " of 5,000 futures hit $0";
+        document.getElementById("statLasts").textContent = fmtPct(1 - r.ruinP);
+        document.getElementById("statMedian").textContent = fmtMoney(r.median);
+        document.getElementById("statWorst").textContent = fmtMoney(r.p5);
+        document.getElementById("statWorstD").textContent = r.p5 <= 0
+          ? "at least 1 future in 20 ends with nothing"
+          : "only 1 future in 20 ends below this";
+        document.getElementById("goalK").textContent = "Chance of ending with at least " + fmtMoney(p.goal);
+        document.getElementById("statGoal").textContent = fmtPct(r.goalP);
+        document.getElementById("atRetireK").textContent =
+          p.retire === 0 ? "Balance at retirement (today)" : "Median balance at retirement (yr " + p.retire + ")";
+        document.getElementById("statAtRetire").textContent = fmtMoney(r.medianAtRetire);
+        document.getElementById("statMid").textContent = fmtMoney(r.p25) + " – " + fmtMoney(r.p75);
+
+        var note = document.getElementById("shockNote");
+        var html = SHOCKS[state.shock];
+        if (base) {
+          var dRuin = (r.ruinP - base.ruinP) * 100;
+          var dMed = r.median - base.median;
+          html += '<span class="delta">vs no shock, same luck: running out ' +
+            (dRuin >= 0 ? "+" : "") + dRuin.toFixed(1) + " pts · median " +
+            (dMed < 0 ? "−" : "+") + fmtMoney(Math.abs(dMed)) + "</span>";
+        }
+        note.innerHTML = html;
+
+        document.getElementById("histFoot").innerHTML =
+          "<span class=\"draft-tag\">Draft</span> Each bar counts futures ending in that range. " +
+          "The red slice is the " + fmtPct(r.ruinP) + " that ran out. The long right tail is real: " +
+          "a few lucky futures end far above the median of " + fmtMoney(r.median) + "." +
+          (state.histBins && state.histBins.overflow ? "" : "");
+
+        document.getElementById("runMeta").textContent =
+          "5,000 runs · " + ms + " ms · seed " + state.seed +
+          " — sliders and shocks reuse these draws; the button above deals new luck.";
+
+        document.getElementById("fanChart").setAttribute("aria-label",
+          "Fan chart: median ending balance " + fmtMoney(r.median) +
+          ", worst 5 percent " + fmtMoney(r.p5) +
+          ", chance of running out " + fmtPct(r.ruinP) + ".");
+        drawFan(); drawHist();
+        /* refresh overflow note now bins exist */
+        if (state.histBins && state.histBins.overflow > 0) {
+          document.getElementById("histFoot").innerHTML +=
+            " The last bar also holds " + state.histBins.overflow.toLocaleString("en-US") +
+            " futures ending above " + fmtMoney(state.histBins.cap) + ".";
+        }
+      }
+
+      /* ---------- events ---------- */
+      var rafPending = false;
+      function scheduleRun() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(function () { rafPending = false; run(); });
+      }
+      Object.keys(DEFAULTS).forEach(function (id) {
+        els[id].addEventListener("input", scheduleRun);
+      });
+
+      document.getElementById("shockGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest(".shock-btn");
+        if (!btn) return;
+        state.shock = btn.dataset.shock;
+        this.querySelectorAll(".shock-btn").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        run();
+      });
+      function setShock(name) {
+        state.shock = name;
+        document.querySelectorAll(".shock-btn").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.shock === name));
+        });
+      }
+      document.getElementById("rerunBtn").addEventListener("click", function () {
+        state.seed = Math.floor(Math.random() * 900000000) + 1;
+        run();
+      });
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        Object.keys(DEFAULTS).forEach(function (id) { els[id].value = DEFAULTS[id]; });
+        setShock("none");
+        state.seed = 20261226;
+        run();
+      });
+
+      function gotoLab() {
+        document.getElementById("lab").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      document.getElementById("tryVol").addEventListener("click", function () {
+        els.ret.value = 7; els.vol.value = 28; run(); gotoLab();
+      });
+      document.getElementById("tryTiming").addEventListener("click", function () {
+        setShock("crashRetire"); run(); gotoLab();
+      });
+      document.getElementById("trySpend").addEventListener("click", function () {
+        els.spend.value = Math.min(10000, +els.spend.value + 500); run(); gotoLab();
+      });
+
+      /* tooltips */
+      function bindTooltip(canvasId, tipId, onMove) {
+        var canvas = document.getElementById(canvasId), tip = document.getElementById(tipId);
+        function handle(e) {
+          var rect = canvas.getBoundingClientRect();
+          var x = e.clientX - rect.left, y = e.clientY - rect.top;
+          var content = onMove(x);
+          if (!content) { tip.style.opacity = 0; return; }
+          tip.innerHTML = content;
+          tip.style.opacity = 1;
+          var tw = tip.offsetWidth;
+          tip.style.left = Math.max(0, Math.min(x + 14, rect.width - tw - 4)) + "px";
+          tip.style.top = Math.max(0, y - tip.offsetHeight - 12) + "px";
+        }
+        canvas.addEventListener("pointermove", handle);
+        canvas.addEventListener("pointerdown", handle);
+        canvas.addEventListener("pointerleave", function () {
+          tip.style.opacity = 0;
+          if (canvasId === "fanChart" && state.hoverYear !== null) { state.hoverYear = null; drawFan(); }
+        });
+      }
+      bindTooltip("fanChart", "fanTip", function (x) {
+        var canvas = document.getElementById("fanChart"), g = canvas._geom, r = state.result;
+        if (!g || !r) return null;
+        var yr = Math.round((x - g.padL) / g.W * g.years);
+        yr = Math.max(0, Math.min(g.years, yr));
+        if (state.hoverYear !== yr) { state.hoverYear = yr; drawFan(); }
+        return "<b>" + (yr === 0 ? "Today" : "Year " + yr) + "</b><br>" +
+          "90th&nbsp; " + fmtMoney(r.bands.p90[yr]) + "<br>" +
+          "median " + fmtMoney(r.bands.p50[yr]) + "<br>" +
+          "10th&nbsp; " + fmtMoney(r.bands.p10[yr]) + "<br>" +
+          "5th&nbsp;&nbsp; " + fmtMoney(r.bands.p5[yr]);
+      });
+      bindTooltip("histChart", "histTip", function (x) {
+        var hb = state.histBins;
+        if (!hb) return null;
+        var i = Math.floor((x - hb.padL) / hb.W * hb.bins.length);
+        if (i < 0 || i >= hb.bins.length) return null;
+        var lo = i * hb.binW, hi = lo + hb.binW;
+        var range = i === hb.bins.length - 1 && hb.overflow > 0
+          ? fmtMoney(lo) + " and up" : fmtMoney(lo) + " – " + fmtMoney(hi);
+        return "<b>" + range + "</b><br>" + hb.bins[i].toLocaleString("en-US") +
+          " futures (" + (hb.bins[i] / RUNS * 100).toFixed(1) + "%)";
+      });
+
+      var resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () { drawFan(); drawHist(); }, 120);
+      });
+
+      run();
+    </script>
+  </body>
+</html>
